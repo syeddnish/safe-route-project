@@ -329,10 +329,20 @@ export class ReportService {
       throw new Error(`Reviewer sign-in failed: ${error.message}`);
     }
 
-    const reviewer = await this.getAuthenticatedReviewer();
-    if (!reviewer) {
-      await supabase.auth.signOut();
-      throw new Error('This account is not authorized to review reports.');
+    try {
+      const reviewer = await this.getAuthenticatedReviewer();
+      if (!reviewer) {
+        throw new Error('This account is not authorized to review reports.');
+      }
+    } catch (verificationError) {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        const verificationMessage = verificationError instanceof Error
+          ? verificationError.message
+          : 'Reviewer session verification failed.';
+        throw new Error(`${verificationMessage} Sign-out also failed: ${signOutError.message}`);
+      }
+      throw verificationError;
     }
   }
 

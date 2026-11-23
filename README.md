@@ -107,6 +107,13 @@ npm run dev
 ```
 Open your browser to: [http://localhost:5173](http://localhost:5173)
 
+### Run with VS Code “Go Live”
+The Live Server extension serves static files, so build the Vite app first:
+```powershell
+npm run build
+```
+Then click **Go Live** in the VS Code status bar. Workspace settings point Live Server at the generated `dist/` folder. Rebuild after source changes; for automatic hot reload, use `npm run dev` instead.
+
 ### Run Unit Tests
 Execute the Vitest test suite covering scoring engine logic, confidence degradation, stale observations, and routing providers:
 ```powershell
@@ -145,6 +152,18 @@ Safe Route AI includes complete SQL migrations in `supabase/migrations/`:
 5. Retrieve your **Project URL** and **anon (public) Key** from **Project Settings > API** and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your local `.env`. Never use a service-role key in the frontend.
 
 Do not apply migrations automatically from the client. Confirm the target project and review the migration plan before production changes.
+
+### Provision a Reviewer Account
+1. Enable the Email provider in Supabase Authentication and create the reviewer account in the Supabase Dashboard. The reviewer portal uses email/password sign-in; public signup does not grant reviewer permissions.
+2. As a trusted project administrator, assign the account its role in the SQL Editor. Replace the email with the exact account you intend to authorize:
+   ```sql
+   INSERT INTO public.user_roles (user_id, role)
+   SELECT id, 'reviewer'
+   FROM auth.users
+   WHERE email = 'reviewer@example.com'
+   ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role;
+   ```
+3. Sign in through **Reviewer Portal**. The app verifies the Supabase Auth user and checks that user's `user_roles` entry before showing or enabling moderation. Accounts without a `reviewer` or `admin` role are signed out.
 
 ### Supabase Edge Functions:
 Located in `supabase/functions/`:

@@ -13,10 +13,8 @@ import { SafetyObservation } from './types/safety';
 import { createRoutingProvider } from './services/routing/routingFactory';
 import { DEMO_PRESETS } from './services/routing/demoRoutingProvider';
 import { SafetyService } from './services/supabase/safetyService';
-import { isSupabaseConfigured } from './services/supabase/client';
 import { SafetyScoringEngine } from './scoring/safetyScoringEngine';
 
-import { DemoModeBanner } from './components/DemoModeBanner';
 import { MapView } from './components/MapView';
 import { RouteSearchPanel } from './components/RouteSearchPanel';
 import { RouteComparisonCards } from './components/RouteComparisonCards';
@@ -166,13 +164,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
-      {(routingProvider.isIllustrativeDemo || !isSupabaseConfigured) && (
-        <DemoModeBanner
-          isRoutingDemo={routingProvider.isIllustrativeDemo}
-          isSafetyDataDemo={!isSupabaseConfigured}
-          routingProviderName={routingProvider.name}
-        />
-      )}
       {/* Main Navigation Header */}
       <header className="h-14 bg-navy-900 border-b border-slate-800 px-4 flex items-center justify-between z-20 shrink-0">
         <div className="flex items-center space-x-3">
