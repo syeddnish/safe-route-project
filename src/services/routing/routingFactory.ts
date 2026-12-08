@@ -1,27 +1,32 @@
-// Routing Factory: Instantiates configured routing provider or defaults to Demo Provider
+// Routing factory: never silently substitute illustrative routes for a requested live provider.
 import { IRoutingProvider } from './routingProvider';
 import { OpenRouteServiceProvider } from './openRouteService';
 import { OSRMProvider } from './osrmProvider';
 import { DemoRoutingProvider } from './demoRoutingProvider';
 
 export function createRoutingProvider(): IRoutingProvider {
-  const providerType = (import.meta.env.VITE_ROUTING_PROVIDER || 'demo').toLowerCase();
+  const providerType = (import.meta.env.VITE_ROUTING_PROVIDER || 'demo').trim().toLowerCase();
   const orsApiKey = import.meta.env.VITE_OPENROUTESERVICE_API_KEY;
   const osrmBaseUrl = import.meta.env.VITE_OSRM_BASE_URL;
 
-  if (providerType === 'openrouteservice' && orsApiKey && orsApiKey.trim().length > 0) {
-    try {
-      return new OpenRouteServiceProvider(orsApiKey.trim());
-    } catch (e) {
-      console.warn('Failed to initialize OpenRouteService provider, falling back to Demo mode:', e);
-      return new DemoRoutingProvider();
+  if (providerType === 'openrouteservice') {
+    if (!orsApiKey || !orsApiKey.trim()) {
+      throw new Error(
+        'OpenRouteService is selected, but VITE_OPENROUTESERVICE_API_KEY is missing. Add it to your local .env file and restart the development server.'
+      );
     }
+    return new OpenRouteServiceProvider(orsApiKey.trim());
   }
 
   if (providerType === 'osrm') {
     return new OSRMProvider(osrmBaseUrl || 'https://router.project-osrm.org');
   }
 
-  // Default to Demo / Illustrative provider
-  return new DemoRoutingProvider();
+  if (providerType === 'demo') {
+    return new DemoRoutingProvider();
+  }
+
+  throw new Error(
+    `Unknown routing provider "${providerType}". Set VITE_ROUTING_PROVIDER to "openrouteservice", "osrm", or "demo".`
+  );
 }
