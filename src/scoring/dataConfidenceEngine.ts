@@ -93,9 +93,7 @@ export class DataConfidenceEngine {
     // 1. Route Coverage Score
     const totalSegments = Math.max(1, segments.length);
     const coveredSegments = segments.filter((segment) =>
-      segment.safetyObservationsCount > 0 ||
-      observations.some((observation) =>
-        observation.verificationStatus === 'verified' &&
+      verifiedObservations.some((observation) =>
         isCoordinateNearLine(observation.coordinates, segment.coordinates, 300)
       )
     ).length;
@@ -107,7 +105,7 @@ export class DataConfidenceEngine {
 
     // 2. Freshness Score
     let freshnessSum = 0;
-    for (const obs of observations) {
+    for (const obs of verifiedObservations) {
       const obsDate = new Date(obs.timestamp);
       const diffMs = currentTime.getTime() - obsDate.getTime();
       const diffDays = Math.max(0, diffMs / (1000 * 60 * 60 * 24));
@@ -137,7 +135,7 @@ export class DataConfidenceEngine {
         freshnessSum += 80;
       }
     }
-    const freshnessScore = freshnessSum / observations.length;
+    const freshnessScore = freshnessSum / verifiedObservations.length;
 
     // 3. Source Quality Score
     let qualitySum = 0;
@@ -156,7 +154,7 @@ export class DataConfidenceEngine {
         qualitySum += 0;
       }
     }
-    const sourceQualityScore = qualitySum / observations.length;
+    const sourceQualityScore = qualitySum / verifiedObservations.length;
 
     // 4. Geographic Precision Score
     let precisionSum = 0;
@@ -180,12 +178,12 @@ export class DataConfidenceEngine {
           break;
       }
     }
-    const geographicPrecisionScore = precisionSum / observations.length;
+    const geographicPrecisionScore = precisionSum / verifiedObservations.length;
 
     // 5. Consistency Score
     let conflictPenalties = 0;
-    const brokenLights = observations.filter(o => o.category === 'streetlight' && o.properties.operationalStatus === 'broken');
-    const workingLights = observations.filter(o => o.category === 'streetlight' && o.properties.operationalStatus === 'working');
+    const brokenLights = verifiedObservations.filter(o => o.category === 'streetlight' && o.properties.operationalStatus === 'broken');
+    const workingLights = verifiedObservations.filter(o => o.category === 'streetlight' && o.properties.operationalStatus === 'working');
     if (brokenLights.length > 0 && workingLights.length > 0) {
       conflictPenalties += 20;
       conflictingItems.push('Conflicting streetlight status: simultaneous records of working infrastructure and broken community reports.');
