@@ -32,6 +32,19 @@ export class DataConfidenceEngine {
     const conflictingItems: string[] = [];
     const knownSourcesMap = new Map<string, KnownDataSourceInfo>();
 
+    // Only fresh, non-expired verified records are eligible for confidence calculations.
+    const verifiedObservations = observations.filter((observation) => {
+      if (observation.verificationStatus !== 'verified' || observation.isStale) return false;
+      const timestamp = Date.parse(observation.timestamp);
+      if (!Number.isFinite(timestamp) || timestamp > currentTime.getTime()) return false;
+      if (observation.expirationDate) {
+        const expiration = Date.parse(observation.expirationDate);
+        if (!Number.isFinite(expiration) || expiration <= currentTime.getTime()) return false;
+      }
+      const ageDays = (currentTime.getTime() - timestamp) / (1000 * 60 * 60 * 24);
+      return ageDays <= this.config.freshnessDaysLimit.stale;
+    });
+
     const hasCurrentVerifiedObservation = (category: SafetyObservation['category']) =>
       observations.some((observation) =>
         observation.category === category &&
@@ -65,7 +78,7 @@ export class DataConfidenceEngine {
     missingDataItems.push('Live crowd density: Data unavailable. No lawful real-time crowd data provider configured; counts are not fabricated.');
 
     // Demo and unverified records cannot produce a numeric confidence estimate.
-    if (!observations.some((observation) => observation.verificationStatus === 'verified')) {
+    if (verifiedObservations.length === 0) {
       const hasUnverifiedObservations = observations.length > 0;
       if (hasUnverifiedObservations) {
         missingDataItems.push('Illustrative or unverified observations are excluded from confidence and safety scoring.');
@@ -139,7 +152,7 @@ export class DataConfidenceEngine {
 
     // 3. Source Quality Score
     let qualitySum = 0;
-    for (const obs of observations) {
+    for (const obs of verifiedObservations) {
       if (obs.verificationStatus === 'verified') {
         if (obs.source.includes('municipal') || obs.source.includes('official') || obs.source.includes('gis')) {
           qualitySum += 100;
@@ -158,7 +171,7 @@ export class DataConfidenceEngine {
 
     // 4. Geographic Precision Score
     let precisionSum = 0;
-    for (const obs of observations) {
+    for (const obs of verifiedObservations) {
       switch (obs.geographicPrecision) {
         case 'exact_point':
           precisionSum += 100;
