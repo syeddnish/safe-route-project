@@ -270,7 +270,7 @@ export class SafetyScoringEngine {
     return {
       safetyScore: normalizedScore,
       status,
-      isDefinitiveRankingAllowed: true,
+      isDefinitiveRankingAllowed: normalizedScore !== null,
       subScores,
       explanations,
       confidence,
