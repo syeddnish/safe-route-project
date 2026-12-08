@@ -44,20 +44,22 @@ export const ConfidenceIndicator: React.FC<ConfidenceIndicatorProps> = ({ evalua
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-        <div
-          className={`h-full ${barColor} rounded-full transition-all duration-500`}
-          style={{ width: `${score ?? 0}%` }}
-        />
-      </div>
+      {/* Never render a zero-filled bar when confidence is not calculable. */}
+      {score !== null && (
+        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div
+            className={`h-full ${barColor} rounded-full transition-all duration-500`}
+            style={{ width: `${score}%` }}
+          />
+        </div>
+      )}
 
       <p className="text-[11px] text-slate-300 leading-relaxed bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
         {summaryText}
       </p>
 
-      {/* 5 Confidence Pillars */}
-      <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+      {/* Pillar percentages are meaningful only when a composite score can be calculated. */}
+      {score !== null && <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
         <div className="p-2 bg-slate-800/60 rounded border border-slate-800 flex items-center justify-between">
           <div className="flex items-center space-x-1.5 text-slate-300">
             <Activity className="w-3.5 h-3.5 text-cyan-400" />
@@ -89,7 +91,7 @@ export const ConfidenceIndicator: React.FC<ConfidenceIndicatorProps> = ({ evalua
           </div>
           <span className="font-semibold text-slate-200">{breakdown.geographicPrecisionScore}%</span>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };
