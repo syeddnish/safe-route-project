@@ -46,12 +46,7 @@ export class DataConfidenceEngine {
     });
 
     const hasCurrentVerifiedObservation = (category: SafetyObservation['category']) =>
-      observations.some((observation) =>
-        observation.category === category &&
-        observation.verificationStatus === 'verified' &&
-        !observation.isStale &&
-        (!observation.expirationDate || Date.parse(observation.expirationDate) > currentTime.getTime())
-      );
+      verifiedObservations.some((observation) => observation.category === category);
 
     // Unverified/demo records are not evidence that a category has been surveyed.
     const hasLightingObs = hasCurrentVerifiedObservation('streetlight');
